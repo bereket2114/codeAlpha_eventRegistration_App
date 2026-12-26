@@ -72,7 +72,7 @@ module.exports = {
             // Check event capacity
             if (event.Capacity <= 0) { 
                 return res.status(400).send("This event is full"); 
-            }
+            } 
      
             // Create registration
             await eventSchema.create({ 
@@ -95,7 +95,7 @@ module.exports = {
                 return res.status(404).send("Organizer not found"); 
             } 
      
-            return res.redirect('/detail/' + eventId); 
+            return res.redirect('detail/' + eventId); 
      
         } catch (err) { 
             console.log(err); 

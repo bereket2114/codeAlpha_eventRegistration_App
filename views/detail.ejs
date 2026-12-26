@@ -71,7 +71,16 @@
               <%= isFull ? 'Registration is closed' : 'Register for this event' %>
             </h2>
             <% if (!isFull) { %>
+            
               <p class="panel-copy">Enter your details and we’ll reserve your spot.</p>
+
+              <% if (locals.messages && locals.messages.errors) { %><% messages.errors.forEach(message => { %>
+                <div class="alert" role="alert">
+                  <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+                  <p><%= message.msg %></p>
+                </div> <% }) %>
+              <% } %>
+
               <form action="/detail/register" method="post" class="form-grid">
                 <input type="hidden" name="eventId"  value="<%= details._id %>">
                 <input id="fullName" type="hidden" name="fullName" value= "<%= user.fullName %>" autocomplete="name" required>
