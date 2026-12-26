@@ -30,9 +30,10 @@ module.exports = {
     getDetail: async (req, res) => {
         try{
             const Event_id = req.params.id
+            const user = req.user
             const details = await organizerSchema.findById(Event_id).lean()
             
-            return res.render('detail', { details })
+            return res.render('detail', { details, user })
 
         } catch(err){
             console.log(err)
@@ -58,7 +59,7 @@ module.exports = {
                 req.flash('errors', { 
                     msg: 'You have already registered for this event.' 
                 }); 
-                return res.redirect('/events/feed'); 
+                return res.redirect('/detail/' + eventId); 
             } 
      
             // Find the event
@@ -71,7 +72,7 @@ module.exports = {
             // Check event capacity
             if (event.Capacity <= 0) { 
                 return res.status(400).send("This event is full"); 
-            } 
+            }
      
             // Create registration
             await eventSchema.create({ 
@@ -94,7 +95,7 @@ module.exports = {
                 return res.status(404).send("Organizer not found"); 
             } 
      
-            return res.redirect('/'); 
+            return res.redirect('/detail/' + eventId); 
      
         } catch (err) { 
             console.log(err); 
