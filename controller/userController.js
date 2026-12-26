@@ -104,19 +104,19 @@ postRegister : async (req, res, next) => {
   try{
     req.body.email = validator.normalizeEmail(req.body.email, {gmail_remove_dot: false})
     const email = req.body.email.toLowerCase().trim()
-    const username = req.body.userName.trim()
+    const fullName = req.body.fullName.trim()
 
 // Check if the user is already Exist or not
     const existingUser = await User.findOne({
       $or: [
         {email: email},
-        {userName: username}
+        {fullName: fullName}
       ]
     })
 
 if (existingUser) {
     req.flash('errors', {
-        msg: 'Account with that email address or username already exists.'
+        msg: 'Account with that email address or fullName already exists.'
     });
 
     return res.redirect('/register/signup');
@@ -133,7 +133,7 @@ if (existingUser) {
     }
     
     const user = new User({
-        userName: req.body.userName,
+        fullName: req.body.fullName,
         email: req.body.email,
         password: req.body.password,
         role: role

@@ -2,8 +2,8 @@ const mongoose = require("mongoose")
 const bcrypt = require('bcrypt')
 
 const userSchema = new mongoose.Schema({
-
-    userName:{
+// I will change this into full name later on
+    fullName:{
         type: String,
         required: true
     },

@@ -74,12 +74,10 @@
               <p class="panel-copy">Enter your details and we’ll reserve your spot.</p>
               <form action="/detail/register" method="post" class="form-grid">
                 <input type="hidden" name="eventId"  value="<%= details._id %>">
-                <div class="form-field"><label for="fullName">Full name</label><input id="fullName" type="text"
-                    name="fullName" autocomplete="name" required></div>
-                <div class="form-field"><label for="email">Email address</label><input id="email" type="email"
-                    name="email" autocomplete="email" required></div>
+                <input id="fullName" type="hidden" name="fullName" value= "<%= user.fullName %>" autocomplete="name" required>
+                <input id="email" type="hidden" name="email" value = "<%= user.email %>" autocomplete="email" required>
                 <div class="form-field"><label for="phone">Phone number</label><input id="phone" type="tel" name="phone"
-                    autocomplete="tel" maxlength="10" required><span class="form-field__hint">Use the number you
+                    autocomplete="tel" required><span class="form-field__hint">Use the number you
                     normally use for event contact.</span></div><button type="submit"
                   class="button button--primary button--wide">Register now</button>
               </form>
