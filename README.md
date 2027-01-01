@@ -1,218 +1,162 @@
-# Event Registration System
+# LocalEvents — Full-Stack Event Discovery & Ticketing Platform
 
-A server-rendered event registration web application built with **Node.js, Express, MongoDB, Mongoose, and EJS**. The project lets visitors browse events and provides registration-history and organizer-facing event management pages.
+Full-stack event discovery, Chapa ticket checkout, and organizer management platform built with Node.js, Express, EJS, MongoDB, Passport.js, and Cloudinary—connecting attendees with local experiences while managing real-time seat capacity and cancellations.
 
-> Built as a learning project for practicing full-stack development, MVC-style separation, authentication, database modeling, and server-rendered interfaces.
+**[Live Demo](https://localevents-pi.vercel.app/)**
 
-## Contents
+![LocalEvents Discovery Feed and Event Checkout Cover](./public/assets/README_coverImage.jpeg)
 
-- [Overview](#overview)
-- [Features](#features)
-- [Technology Stack](#technology-stack)
-- [Project Structure](#project-structure)
-- [Getting Started](#getting-started)
-- [Environment Variables](#environment-variables)
-- [Application Routes](#application-routes)
-- [How It Works](#how-it-works)
-- [Security Notes](#security-notes)
-- [Future Improvements](#future-improvements)
-- [Author](#author)
+---
 
 ## Overview
 
-The Event Registration System is designed to organize event information and participant registrations in one place. Event data is stored in MongoDB, Express handles HTTP requests and routing, controller modules implement application logic, and EJS templates render the user interface on the server.
+LocalEvents is a server-rendered MVC web application designed to manage the end-to-end event lifecycle. Attendees browse upcoming local events, filter by keyword, location, and availability, reserve seats with **Chapa (ETB)** checkout, and manage or cancel their bookings from a personal **My Events** dashboard. Organizers use a dedicated portal to publish events with cloud-hosted cover photography, monitor live seat counts, and inspect attendee registration lists.
 
-The codebase follows a **separation-of-concerns approach** with routes, controllers, models, middleware, configuration, public assets, and views in separate folders.
+---
 
-## Features
+## Key Features
 
-- **Event feed:** View events ordered by creation date.
-- **Event details:** Open an individual event's detail page.
-- **Event creation:** Organizers can submit event information such as title, description, date, location, and capacity.
-- **Participant registration:** Store participant details and associate a registration with an event and user.
-- **Registration history:** View a user's registrations.
-- **Cancellation flow:** Remove a registration and restore the event's available capacity.
-- **Organizer dashboard:** Provide organizer-facing pages, including a registration list.
-- **Authentication foundation:** Passport Local, sessions, and authentication middleware are included.
-- **Server-rendered interface:** EJS templates render pages, with CSS and JavaScript assets served from `public/`.
+### Attendee Experience
+* **Event Discovery & Live Filtering:** Browse upcoming events with date badges, venues, and live seat counts, and narrow listings using real-time keyword search, location filters, and availability filters (`public/feed-filters.js`).
+* **Event Details & Chapa Checkout (`detail.ejs`):** View event schedules, venue details, remaining capacity, and ticket pricing in `ETB`, then submit contact details to pay via **Chapa** (`middleware/chapaHeader.js`) and land on a confirmation view (`success.ejs`).
+* **Personal Event Calendar (`myEvent.ejs`):** Signed-in users review all upcoming registrations under **My Events** and cancel spots they no longer need—automatically restoring the event's available capacity.
+* **Session Authentication & Feedback:** Account registration and login powered by Passport Local, `bcrypt` password hashing, MongoDB-backed sessions (`connect-mongo`), password visibility toggles, and user-facing flash status notifications.
 
-> The exact authorization and validation rules should be reviewed before using the application in production.
+### Organizer Portal
+* **Event Publishing & Media Uploads (`organizerDashboard.ejs`):** Create and publish events with title, description, schedule, venue, ticket price, capacity, and cover imagery uploaded via **Multer** and hosted on **Cloudinary**.
+* **Registration Management (`registrationList.ejs`):** Track attendee sign-ups per event and monitor remaining availability in real time.
 
-## Technology Stack
+---
 
-| Technology | Purpose |
-|---|---|
-| Node.js | JavaScript runtime |
-| Express.js | Web server and routing |
-| MongoDB | Database |
-| Mongoose | MongoDB schemas and data access |
-| EJS | Server-side HTML templating |
-| Passport.js + Passport Local | Authentication strategy |
-| express-session | Session management |
-| connect-mongo | MongoDB-backed session storage |
-| bcrypt | Password hashing dependency |
-| dotenv | Environment configuration |
-| Multer / Cloudinary | File and media handling dependencies available in the project |
-| CSS + browser JavaScript | Interface styling and client-side interactions |
+## Tech Stack
+
+| Layer | Technologies |
+| :--- | :--- |
+| **Backend** | Node.js, Express.js (MVC Architecture) |
+| **Frontend / Views** | EJS Templates, Vanilla JavaScript, Custom CSS (`style.css`, `auth.css`) |
+| **Database** | MongoDB, Mongoose |
+| **Authentication & Sessions** | Passport.js (`passport-local`), `bcrypt`, `express-session`, `connect-mongo` |
+| **Payments** | Chapa Payment API (`ETB`) |
+| **Media Uploads** | Multer, Cloudinary |
+| **Deployment** | Vercel (`vercel.json`) |
+
+---
 
 ## Project Structure
 
 ```text
-CodeAlpha_EventRegistration/
+codeAlpha_eventRegistration_App/
+├── assets/                   # README cover banner & documentation media
 ├── config/
-│   ├── DB_Connection.js
-│   ├── passportConfig.js
-│   └── .env                 # Local environment configuration; do not commit secrets
+│   ├── DB_Connection.js      # MongoDB connection setup
+│   └── passportConfig.js     # Passport Local authentication strategy
 ├── controller/
-│   ├── eventController.js
-│   ├── organizerController.js
-│   └── userController.js
+│   ├── eventController.js    # Event feed, details, registration & cancellation logic
+│   ├── organizerController.js# Organizer dashboard & registration management
+│   └── userController.js     # Account registration, login & logout handlers
 ├── middleware/
-│   └── ensureAuth.js
+│   ├── chapaHeader.js        # Chapa API authorization headers
+│   ├── cloudinary.js         # Cloudinary storage configuration
+│   ├── ensureAuth.js         # Route-protection middleware
+│   └── multer.js             # Multipart file upload handling
 ├── model/
-│   ├── eventSchema.js
-│   ├── organizerSchema.js
-│   └── userModel.js
+│   ├── eventSchema.js        # Event details, capacity, pricing & media schema
+│   ├── organizerSchema.js    # Organizer account & management schema
+│   └── userModel.js          # Attendee user credentials & profile schema
 ├── public/
-│   ├── auth.css
-│   ├── password-visibility.js
-│   └── style.css
+│   ├── auth.css              # Login & registration styles
+│   ├── feed-filters.js       # Client-side search, location & availability filtering
+│   ├── password-visibility.js# Password field show/hide toggle
+│   └── style.css             # Main application design system
 ├── route/
-│   ├── organizerRoute.js
-│   ├── registrationRoute.js
-│   └── userRoutes.js
+│   ├── organizerRoute.js     # Organizer dashboard & event creation routes
+│   ├── registrationRoute.js  # Event feed, details, registration & history routes
+│   └── userRoutes.js         # User authentication routes
 ├── views/
-│   ├── detail.ejs
-│   ├── feedPage.ejs
-│   ├── login.ejs
-│   ├── myEvent.ejs
-│   ├── organizerDashboard.ejs
-│   ├── register.ejs
-│   └── registrationList.ejs
-├── server.js
-├── package.json
-└── README.md
+│   ├── feedPage.ejs          # Public homepage & filterable event feed
+│   ├── detail.ejs            # Event detail view & Chapa checkout sidebar
+│   ├── success.ejs           # Payment & registration confirmation page
+│   ├── myEvent.ejs           # Attendee registration history & cancellation view
+│   ├── organizerDashboard.ejs# Organizer event management dashboard
+│   ├── registrationList.ejs  # Event attendee registration list
+│   ├── login.ejs             # User sign-in view
+│   └── register.ejs          # User sign-up view
+├── server.js                 # Express application entry point
+├── vercel.json               # Vercel serverless deployment configuration
+└── package.json
 ```
 
-## Getting Started
+---
+
+## Application Routes
+
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/` | Display the filterable event discovery feed |
+| `GET` | `/detail/:id` | View event details, seat availability, and Chapa checkout form |
+| `POST` | `/detail/register` | Submit an event registration and initiate ticket checkout |
+| `GET` | `/events/history` | View the signed-in user's registered events (**My Events**) |
+| `DELETE` | `/register/cancel/:id` | Cancel a registration and restore event seat capacity |
+| `*` | `/admin/*` | Organizer dashboard, event creation, and attendee registration lists |
+| `*` | `/register/*` | Attendee registration, login, and sign-out routes |
+
+---
+
+## Local Development Setup
 
 ### Prerequisites
+* **Node.js** (v18+ LTS recommended) and `npm`
+* **MongoDB** (local instance or MongoDB Atlas)
+* **Cloudinary** account credentials (for event cover uploads)
+* **Chapa** API secret key (for ticket payment checkout)
 
-Install the following before running the application:
-
-- [Node.js](https://nodejs.org/) (use a current LTS release)
-- npm (included with Node.js)
-- A MongoDB instance, either local or hosted with MongoDB Atlas
-
-### 1. Clone the repository
+### 1. Clone the Repository
 
 ```bash
-git clone <your-repository-url>
-cd CodeAlpha_EventRegistration
+git clone [https://github.com/bereket2114/codeAlpha_eventRegistration_App.git](https://github.com/bereket2114/codeAlpha_eventRegistration_App.git)
+cd codeAlpha_eventRegistration_App
 ```
 
-Replace `<your-repository-url>` with the HTTPS or SSH URL of your GitHub repository.
-
-### 2. Install dependencies
+### 2. Install Dependencies
 
 ```bash
 npm install
 ```
 
-### 3. Configure environment variables
+### 3. Configure Environment Variables
 
-Create a local environment file at `config/.env` based on the variables your configuration expects. At minimum, the current server setup uses `DB_String` for the MongoDB connection and `PORT` for the server port.
-
-Example template:
+Create `config/.env` (never commit real secrets to Git; verify exact Chapa and Cloudinary key names against `middleware/chapaHeader.js`, `middleware/cloudinary.js`, and `server.js`):
 
 ```env
 PORT=3000
 DB_String=mongodb://127.0.0.1:27017/event_registration
 SESSION_SECRET=replace_with_a_long_random_secret
+
+CLOUDINARY_CLOUD_NAME=your_cloudinary_cloud_name
+CLOUDINARY_API_KEY=your_cloudinary_api_key
+CLOUDINARY_API_SECRET=your_cloudinary_api_secret
+
+CHAPA_SECRET_KEY=your_chapa_secret_key
 ```
 
-For MongoDB Atlas, use your Atlas connection string for `DB_String`. Adjust the database name and connection options as needed.
+> Ensure `server.js` reads `SESSION_SECRET` from environment variables rather than a hard-coded fallback before deploying to production.
 
-**Important:** The current `server.js` uses a hard-coded session secret. Before deployment, update the code to read `SESSION_SECRET` from the environment and never commit real credentials, connection strings, or production secrets.
-
-### 4. Start the application
+### 4. Start the Server
 
 ```bash
 npm start
 ```
 
-Then open:
-
-```text
-http://localhost:3000
-```
-
-The port depends on the value configured in `PORT`. If startup fails, confirm that MongoDB is running, `config/.env` exists, and the connection string is valid.
-
-## Environment Variables
-
-| Variable | Description |
-|---|---|
-| `PORT` | Port on which the Express server listens |
-| `DB_String` | MongoDB connection string |
-| `SESSION_SECRET` | Recommended secret for signing session cookies; update the application to use it |
-
-Do not publish real environment values. Keep local environment files out of version control and use your hosting provider's secret/environment-variable settings for deployment.
-
-## Application Routes
-
-The following routes are registered in the current application. Some actions may require authentication, and the route-level protection should be checked before production use.
-
-| Method | Path | Purpose |
-|---|---|---|
-| `GET` | `/` | Display the event feed |
-| `GET` | `/events/history` | Display the signed-in user's event registrations |
-| `GET` | `/detail/:id` | Display event details |
-| `POST` | `/detail/register` | Submit an event registration |
-| `DELETE` | `/register/cancel/:id` | Cancel a registration |
-| `/admin` | Organizer routes | Organizer dashboard and event-related management |
-| `/register` | User routes | Registration and login-related routes |
-
-For exact behavior, refer to the route files in `route/` and their corresponding controllers in `controller/`.
-
-## How It Works
-
-1. A browser requests a page or submits a form.
-2. Express routes the request to the appropriate controller.
-3. Controllers use Mongoose models to read or update MongoDB records.
-4. EJS templates render the response using data supplied by the controller.
-5. Session and Passport middleware provide the foundation for user authentication.
-6. Registration and cancellation logic updates registration records and event capacity.
-
-## Security Notes
-
-This repository is a development/learning project and should be reviewed before public deployment.
-
-- Move the session secret from source code into an environment variable.
-- Ensure `config/.env` and all files containing credentials are excluded from Git.
-- Protect event creation, registration, cancellation, and organizer pages with appropriate authentication and authorization.
-- Validate and sanitize incoming form data on the server.
-- Prevent registrations when event capacity is zero or negative; validate capacity changes safely.
-- Check that a user can cancel only their own registration, unless an authorized organizer is performing the action.
-- Use secure cookie settings and HTTPS in production.
-- Add centralized error handling and automated tests.
-
-## Future Improvements
-
-- Add server-side validation and clear success/error messages.
-- Add role-based authorization for organizers and participants.
-- Prevent duplicate registrations and enforce event capacity reliably.
-- Add search, filtering, and pagination for events.
-- Add automated tests for routes, authentication, and registration workflows.
-- Improve accessibility, responsive behavior, and form feedback.
-- Add deployment instructions and screenshots/demo links when available.
-
-## Author
-
-**Bereket Woldemariyam**
-
-Back-end & Full-Stack Software Engineering learner interested in building maintainable web applications with clear architecture, practical backend logic, and user-focused interfaces.
+Open `http://localhost:3000` in your browser.
 
 ---
 
-If you find this project useful, feel free to explore the code, open an issue, or suggest an improvement.
+## Deployment
+
+Configured for deployment on **Vercel** via `vercel.json`. Configure your production `DB_String`, `SESSION_SECRET`, Cloudinary credentials, and Chapa secret key inside Vercel's Environment Variables panel before deploying.
+
+---
+
+## Author
+
+**Bereket Woldemariyam** — [@bereket2114](https://github.com/bereket2114)
