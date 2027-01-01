@@ -103,7 +103,9 @@ module.exports = {
             }
     
             // Chapa callback & return URLs (matches port 2121 locally, or BASE_URL in production)
-            const BASE_URL = process.env.BASE_URL || "http://localhost:2121";
+            const protocol = (req.headers['x-forwarded-proto'] || req.protocol).split(',')[0];
+            const host = req.headers['x-forwarded-host'] || req.get('host');
+            const BASE_URL = (process.env.BASE_URL || `${protocol}://${host}`).replace(/\/$/, '');
             const CALLBACK_URL = `${BASE_URL}/api/verify-payment/`;
             const RETURN_URL = `${BASE_URL}/api/payment-success`;
     
