@@ -16,18 +16,21 @@
 <body>
   <header class="site-header">
     <nav class="site-nav" aria-label="Main navigation">
-      <a class="wordmark" href="/"><span class="wordmark__icon"><i class="fa-regular fa-calendar-days"
-            aria-hidden="true"></i></span>LocalEvents</a>
+      <a class="wordmark" href="/">
+        <span class="wordmark__icon"><i class="fa-regular fa-calendar-days" aria-hidden="true"></i></span>
+        LocalEvents
+      </a>
       <div class="site-nav__links">
-        <% if (typeof User !=='undefined' && User) { %>
+        <% if (typeof User !== 'undefined' && User) { %>
           <a class="nav-link" href="/events/history">My events</a>
-          <% if (User.role==='admin' ) { %><a class="nav-link" href="/admin/">Organizer dashboard</a>
-            <% } %>
-              <a class="nav-link" href="/register/logout">Sign out</a>
-              <% } else { %>
-                <a class="nav-link" href="/register/login">Sign in</a>
-                <a class="nav-link nav-link--primary" href="/register/signup">Create account</a>
-                <% } %>
+          <% if (User.role === 'admin') { %>
+            <a class="nav-link" href="/admin/">Organizer dashboard</a>
+          <% } %>
+          <a class="nav-link" href="/register/logout">Sign out</a>
+        <% } else { %>
+          <a class="nav-link" href="/register/login">Sign in</a>
+          <a class="nav-link nav-link--primary" href="/register/signup">Create account</a>
+        <% } %>
       </div>
     </nav>
   </header>
@@ -39,97 +42,190 @@
         <h1 id="page-title" class="page-title">Find something worth showing up for.</h1>
         <p class="page-subtitle">Discover local experiences, connect with your community, and reserve your place in a
           few simple steps.</p>
+        <div class="discovery-intro__actions">
+          <a class="button button--primary" href="#upcoming-events">
+            Explore events <i class="fa-solid fa-arrow-down" aria-hidden="true"></i>
+          </a>
+        </div>
       </div>
-      <p class="discovery-intro__note">Browse the latest events near you.</p>
+      <div class="discovery-intro__aside">
+        <p class="discovery-intro__note">
+          <i class="fa-solid fa-compass" aria-hidden="true"></i>
+          <span>Browse the latest events near you.</span>
+        </p>
+      </div>
+    </section>
+
+    <%
+      const hasEvents = Array.isArray(events) && events.length > 0;
+      const uniqueLocations = hasEvents
+        ? Array.from(new Set(events.map(ev => (ev.Location || '').trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b))
+        : [];
+    %>
+
+    <section class="feed-controls" aria-label="Search and filter events">
+      <form class="feed-controls__grid" role="search" method="GET" action="/" data-feed-filter-form>
+        <div class="filter-field filter-field--search">
+          <label for="event-search">Search events</label>
+          <div class="search-input-wrap">
+            <i class="fa-solid fa-magnifying-glass search-input-wrap__icon" aria-hidden="true"></i>
+            <input
+              id="event-search"
+              type="search"
+              name="search"
+              placeholder="Search events by title or location..."
+              autocomplete="off"
+              <%= !hasEvents ? 'disabled' : '' %>
+            >
+            <button
+              type="button"
+              class="search-clear-btn"
+              aria-label="Clear search query"
+              data-clear-search
+              hidden
+            >
+              <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="filter-field">
+          <label for="event-location">Location</label>
+          <select id="event-location" name="location" <%= !hasEvents ? 'disabled' : '' %>>
+            <option value="">All locations</option>
+            <% uniqueLocations.forEach(location => { %>
+              <option value="<%= location %>"><%= location %></option>
+            <% }) %>
+          </select>
+        </div>
+
+        <div class="filter-field">
+          <label for="event-availability">Availability</label>
+          <select id="event-availability" name="availability" <%= !hasEvents ? 'disabled' : '' %>>
+            <option value="">All events</option>
+            <option value="available">Available</option>
+            <option value="closed">Registration closed</option>
+          </select>
+        </div>
+
+        <div class="feed-controls__actions">
+          <button
+            type="button"
+            class="button button--secondary feed-controls__clear"
+            data-clear-filters
+            disabled
+          >
+            <i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Clear filters
+          </button>
+        </div>
+      </form>
     </section>
 
     <section class="page-section" aria-labelledby="upcoming-events">
       <% if (locals.messages && locals.messages.errors) { %>
-        <% messages.errors.forEach(message=> { %><div class="alert" role="alert"><i
-              class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
-            <p>
-              <%= message.msg %>
-            </p>
+        <% messages.errors.forEach(message => { %>
+          <div class="alert" role="alert">
+            <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+            <p><%= message.msg %></p>
           </div>
-          <% }) %>
-            <% } %>
-              <% if (locals.messages && locals.messages.success) { %>
-                <% messages.success.forEach(message=> { %><div class="alert alert--success" role="status"><i
-                      class="fa-solid fa-circle-check" aria-hidden="true"></i>
-                    <p>
-                      <%= message.msg %>
-                    </p>
+        <% }) %>
+      <% } %>
+
+      <% if (locals.messages && locals.messages.success) { %>
+        <% messages.success.forEach(message => { %>
+          <div class="alert alert--success" role="status">
+            <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+            <p><%= message.msg %></p>
+          </div>
+        <% }) %>
+      <% } %>
+
+      <div class="content-heading" id="upcoming-events">
+        <h2 class="section-title">Upcoming events</h2>
+        <% if (hasEvents) { %>
+          <p class="content-heading__count" data-event-count aria-live="polite">
+            <%= events.length %> event<%= events.length === 1 ? '' : 's' %> available
+          </p>
+        <% } %>
+      </div>
+
+      <% if (hasEvents) { %>
+        <div class="event-grid" data-event-grid>
+          <% events.forEach(event => {
+            const eventDate = event.eventDate ? new Date(event.eventDate) : null;
+            const validDate = eventDate && !Number.isNaN(eventDate.getTime());
+            const isFull = Number(event.Capacity) <= 0;
+          %>
+            <a
+              href="/detail/<%= event._id %>"
+              class="event-card"
+              aria-label="View details for <%= event.Title %>"
+              data-event-card
+              data-title="<%= (event.Title || '').trim() %>"
+              data-location="<%= (event.Location || '').trim() %>"
+              data-availability="<%= isFull ? 'closed' : 'available' %>"
+            >
+              <div class="event-card__image">
+                <% if (event.imageUrl) { %>
+                  <img src="<%= event.imageUrl %>" alt="<%= event.Title %>">
+                <% } else { %>
+                  <div class="event-card__placeholder">
+                    <i class="fa-regular fa-image" aria-hidden="true"></i>
+                    <span>Event image</span>
                   </div>
-                  <% }) %>
-                    <% } %>
+                <% } %>
+              </div>
 
-                      <div class="content-heading">
-                        <h2 id="upcoming-events" class="section-title">Upcoming events</h2>
-                        <% if (events && events.length> 0) { %><p>
-                            <%= events.length %> event<%= events.length===1 ? '' : 's' %> available
-                          </p>
-                          <% } %>
-                      </div>
+              <div
+                class="event-card__date"
+                aria-label="<%= validDate ? eventDate.toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' }) : 'Date to be confirmed' %>"
+              >
+                <span class="event-card__date-month">
+                  <%= validDate ? eventDate.toLocaleDateString(undefined, { month: 'short' }) : 'TBA' %>
+                </span>
+                <span class="event-card__date-day">
+                  <%= validDate ? eventDate.getDate() : '—' %>
+                </span>
+              </div>
 
-                      <% if (events && events.length> 0) { %>
-                        <div class="event-grid">
-                          <% events.forEach(event=> {
-                            const eventDate = event.eventDate ? new Date(event.eventDate) : null;
-                            const validDate = eventDate && !Number.isNaN(eventDate.getTime());
-                            const isFull = Number(event.Capacity) <= 0; %>
-                              <a href="/detail/<%= event._id %>" class="event-card"
-                                  aria-label="View details for <%= event.Title %>">
-                                  <div class="event-card__image">
-                                      <% if (event.imageUrl) { %>
-                                          <img src="<%= event.imageUrl %>" alt="<%= event.Title %>">
-                                      <% } else { %>
-                                          <i class="fa-regular fa-image" aria-hidden="true"></i>
-                                          <span>
-                                              Event image
-                                          </span>
-                                      <% } %>
-                                  </div>
-                                  <div class="event-card__date"
-                                      aria-label="<%= validDate ? eventDate.toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' }) : 'Date to be confirmed' %>">
-                                      <span class="event-card__date-month">
-                                        <%= validDate ? eventDate.toLocaleDateString(undefined, { month: 'short' }) : 'TBA'
-                                          %>
-                                      </span>
-                                      <span class="event-card__date-day">
-                                        <%= validDate ? eventDate.getDate() : '—' %>
-                                      </span>
-                                  </div>
-                                  <div class="event-card__body">
-                                      <h3 class="event-card__title">
-                                        <%= event.Title %>
-                                      </h3>
-                                      <p class="event-card__description">
-                                        <%= event.Description %>
-                                      </p>
-                                      <div class="event-card__meta">
-                                        <span><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span
-                                            class="event-card__meta-text">
-                                            <%= event.Location %>
-                                          </span></span>
-                                        <span
-                                          class="event-card__capacity <%= isFull ? 'event-card__capacity--full' : '' %>"><i
-                                            class="fa-solid fa-users" aria-hidden="true"></i>
-                                          <%= isFull ? 'Registration closed' : `${event.Capacity} spaces available` %>
-                                        </span>
-                                      </div>
-                                  </div>
-                              </a>
-                      <% }) %>
-                        </div>
-                      <% } else { %>
-                        <div class="empty-state"><i class="fa-regular fa-calendar-xmark" aria-hidden="true"></i>
-                            <h2>No upcoming events yet</h2>
-                            <p>New gatherings will appear here as soon as they are published.</p>
-                        </div>
-                      <% } %>
+              <div class="event-card__body">
+                <h3 class="event-card__title"><%= event.Title %></h3>
+                <p class="event-card__description"><%= event.Description %></p>
+                <div class="event-card__meta">
+                  <span class="event-card__location">
+                    <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+                    <span class="event-card__meta-text"><%= event.Location %></span>
+                  </span>
+                  <span class="event-card__capacity <%= isFull ? 'event-card__capacity--full' : '' %>">
+                    <i class="fa-solid <%= isFull ? 'fa-lock' : 'fa-users' %>" aria-hidden="true"></i>
+                    <%= isFull ? 'Registration closed' : `${event.Capacity} spaces available` %>
+                  </span>
+                </div>
+              </div>
+            </a>
+          <% }) %>
+        </div>
+
+        <div class="empty-state" data-empty-filtered hidden>
+          <span class="empty-state__icon"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></span>
+          <h2>No matching events found</h2>
+          <p>Try adjusting your search keywords, choosing another location, or clearing your active filters.</p>
+          <button type="button" class="button button--secondary" data-reset-empty-filters>
+            <i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Clear filters
+          </button>
+        </div>
+      <% } else { %>
+        <div class="empty-state">
+          <span class="empty-state__icon"><i class="fa-regular fa-calendar-xmark" aria-hidden="true"></i></span>
+          <h2>No upcoming events yet</h2>
+          <p>New gatherings will appear here as soon as they are published.</p>
+        </div>
+      <% } %>
     </section>
   </main>
+
   <footer class="site-footer">&copy; 2026 LocalEvents &middot; Discover, connect, and take part.</footer>
+  <script src="/feed-filters.js" defer></script>
 </body>
 
 </html>

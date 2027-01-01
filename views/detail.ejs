@@ -4,9 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>
-    <%= details ? details.Title : 'Event details' %> | LocalEvents
-  </title>
+  <title><%= details ? details.Title : 'Event details' %> | LocalEvents</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -17,94 +15,148 @@
 
 <body>
   <header class="site-header">
-    <nav class="site-nav" aria-label="Main navigation"><a class="wordmark" href="/"><span class="wordmark__icon"><i
-            class="fa-regular fa-calendar-days" aria-hidden="true"></i></span>LocalEvents</a>
-      <div class="site-nav__links"><a class="nav-link" href="/">All events</a><a class="nav-link"
-          href="/events/history">My events</a></div>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a class="wordmark" href="/">
+        <span class="wordmark__icon"><i class="fa-regular fa-calendar-days" aria-hidden="true"></i></span>
+        LocalEvents
+      </a>
+      <div class="site-nav__links">
+        <a class="nav-link" href="/">All events</a>
+        <% if (typeof User !== 'undefined' && User && User.role === 'admin') { %>
+          <a class="nav-link" href="/admin/">Organizer dashboard</a>
+        <% } %>
+      </div>
     </nav>
   </header>
+
   <main class="page-container page-section">
-    <% if (details) { const eventDate=details.eventDate ? new Date(details.eventDate) : null; const validDate=eventDate
-      && !Number.isNaN(eventDate.getTime()); const isFull=Number(details.Capacity) <=0; %>
+    <% if (details) {
+      const eventDate = details.eventDate ? new Date(details.eventDate) : null;
+      const validDate = eventDate && !Number.isNaN(eventDate.getTime());
+      const isFull = Number(details.Capacity) <= 0;
+    %>
       <div class="event-detail">
-        <article>
-          <a class="back-link" href="/"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i>All events</a>
+        <article class="event-detail__main">
+          <a class="back-link" href="/">
+            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> All events
+          </a>
           <p class="page-kicker">Event details</p>
-          <h1 class="event-detail__title">
-            <%= details.Title %>
-          </h1>
+          <h1 class="event-detail__title"><%= details.Title %></h1>
+
           <div class="event-detail__metadata">
-            <div class="meta-item"><i class="fa-solid fa-location-dot" aria-hidden="true"></i>
-              <div><span class="meta-item__label">Location</span><span class="meta-item__value">
-                  <%= details.Location %>
-                </span></div>
+            <div class="meta-item">
+              <span class="meta-item__icon"><i class="fa-solid fa-location-dot" aria-hidden="true"></i></span>
+              <div>
+                <span class="meta-item__label">Location</span>
+                <span class="meta-item__value"><%= details.Location %></span>
+              </div>
             </div>
-            <div class="meta-item"><i class="fa-regular fa-calendar-days" aria-hidden="true"></i>
-              <div><span class="meta-item__label">Date</span><span class="meta-item__value">
-                  <%= validDate ? eventDate.toLocaleDateString(undefined, { weekday: 'short' , month: 'long' ,
-                    day: 'numeric' , year: 'numeric' }) : 'To be confirmed' %>
-                </span></div>
+
+            <div class="meta-item">
+              <span class="meta-item__icon"><i class="fa-regular fa-calendar-days" aria-hidden="true"></i></span>
+              <div>
+                <span class="meta-item__label">Date</span>
+                <span class="meta-item__value">
+                  <%= validDate ? eventDate.toLocaleDateString(undefined, { weekday: 'short', month: 'long', day: 'numeric', year: 'numeric' }) : 'To be confirmed' %>
+                </span>
+              </div>
             </div>
-            <div class="meta-item"><i class="fa-solid fa-users" aria-hidden="true"></i>
-              <div><span class="meta-item__label">Availability</span><span class="meta-item__value">
+
+            <div class="meta-item">
+              <span class="meta-item__icon"><i class="fa-solid fa-users" aria-hidden="true"></i></span>
+              <div>
+                <span class="meta-item__label">Availability</span>
+                <span class="meta-item__value <%= isFull ? 'meta-item__value--closed' : 'meta-item__value--open' %>">
                   <%= isFull ? 'Registration closed' : `${details.Capacity} spaces available` %>
-                </span></div>
+                </span>
+              </div>
+            </div>
+
+            <div class="meta-item">
+              <span class="meta-item__icon"><i class="fa-solid fa-money-bill-wave" aria-hidden="true"></i></span>
+              <div>
+                <span class="meta-item__label">Ticket Price</span>
+                <span class="meta-item__value"><%= details.amount %> ETB</span>
+              </div>
             </div>
           </div>
-          <p class="event-detail__description">
-            <%= details.Description %>
-          </p>
-        </article>
-        <aside>
-          <div class="event-detail__image">
+
+          <figure class="event-detail__media">
             <% if (details.imageUrl) { %>
               <img src="<%= details.imageUrl %>" alt="<%= details.Title %>">
-              <% } else { %>
-                <div><i class="fa-regular fa-image" aria-hidden="true"></i><span>Event image</span></div>
-                <% } %>
-          </div>
+            <% } else { %>
+              <div class="event-detail__media-placeholder">
+                <i class="fa-regular fa-image" aria-hidden="true"></i>
+                <span>Event image</span>
+              </div>
+            <% } %>
+          </figure>
+
+          <section class="event-detail__about" aria-labelledby="about-event-heading">
+            <h2 id="about-event-heading" class="event-detail__about-heading">About this event</h2>
+            <p class="event-detail__description"><%= details.Description %></p>
+          </section>
+        </article>
+
+        <aside class="event-detail__sidebar">
           <section class="registration-panel" aria-labelledby="registration-title">
-            <p class="panel-kicker">
-              <%= isFull ? 'Unavailable' : 'Save your place' %>
-            </p>
+            <p class="panel-kicker"><%= isFull ? 'Unavailable' : 'Save your place' %></p>
             <h2 id="registration-title" class="panel-title">
               <%= isFull ? 'Registration is closed' : 'Register for this event' %>
             </h2>
-            <% if (!isFull) { %>
-            
-              <p class="panel-copy">Enter your details and we’ll reserve your spot.</p>
 
-              <% if (locals.messages && locals.messages.errors) { %><% messages.errors.forEach(message => { %>
-                <div class="alert" role="alert">
-                  <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
-                  <p><%= message.msg %></p>
-                </div> <% }) %>
+            <% if (!isFull) { %>
+              <p class="panel-copy">Confirm your contact number below to reserve your spot and continue to payment.</p>
+
+              <% if (locals.messages && locals.messages.errors) { %>
+                <% messages.errors.forEach(message => { %>
+                  <div class="alert" role="alert">
+                    <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+                    <p><%= message.msg %></p>
+                  </div>
+                <% }) %>
               <% } %>
 
               <form action="/detail/register" method="post" class="form-grid">
-                <input type="hidden" name="eventId"  value="<%= details._id %>">
-                <input id="fullName" type="hidden" name="fullName" value= "<%= user.fullName %>" autocomplete="name" required>
-                <input id="email" type="hidden" name="email" value = "<%= user.email %>" autocomplete="email" required>
-                <div class="form-field"><label for="phone">Phone number</label><input id="phone" type="tel" name="phone"
-                    autocomplete="tel" required><span class="form-field__hint">Use the number you
-                    normally use for event contact.</span></div><button type="submit"
-                  class="button button--primary button--wide">Register now</button>
+                <input type="hidden" name="eventId" value="<%= details._id %>">
+                <input id="fullName" type="hidden" name="fullName" value="<%= user.fullName %>" autocomplete="name" required>
+                <input id="email" type="hidden" name="email" value="<%= user.email %>" autocomplete="email" required>
+
+                <div class="form-field">
+                  <label for="amount">Amount</label>
+                  <input id="amount" type="text" name="amount" value="<%= details.amount %> ETB" readonly autocomplete="off" required>
+                  <span class="form-field__hint">This is the amount you will pay for this event.</span>
+                </div>
+
+                <div class="form-field">
+                  <label for="phone">Phone number <span class="required-mark" aria-hidden="true">*</span></label>
+                  <input id="phone" type="tel" name="phone" maxLength="10" placeholder="09XX XXX XXX" autocomplete="tel" required>
+                  <span class="form-field__hint">Use the number you normally use for event contact.</span>
+                </div>
+
+                <button type="submit" class="button button--primary button--wide button--pay">
+                  Pay <%= details.amount %> ETB with Chapa <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                </button>
               </form>
-              <% } else { %>
-                <div class="availability"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>This event has
-                    reached its current capacity. Please check back for future events.</span></div>
-                <% } %>
+            <% } else { %>
+              <div class="availability">
+                <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+                <span>This event has reached its current capacity. Please check back for future events.</span>
+              </div>
+            <% } %>
           </section>
         </aside>
       </div>
-      <% } else { %>
-        <div class="empty-state page-section--narrow"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
-          <h1>This event is no longer available</h1>
-          <p>It may have been removed or the link is no longer valid.</p><a class="button button--secondary"
-            href="/">Browse events</a>
-        </div>
-        <% } %>
+    <% } else { %>
+      <div class="empty-state page-section--narrow">
+        <span class="empty-state__icon"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i></span>
+        <h1>This event is no longer available</h1>
+        <p>It may have been removed or the link is no longer valid.</p>
+        <a class="button button--primary" href="/">Browse events</a>
+      </div>
+    <% } %>
   </main>
+
   <footer class="site-footer">&copy; 2026 LocalEvents &middot; Discover, connect, and take part.</footer>
 </body>
 

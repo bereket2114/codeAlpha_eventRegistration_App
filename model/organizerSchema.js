@@ -7,7 +7,9 @@ const organizerSchema = new mongoose.Schema({
     },
     Description: {
         type: String,
-        required: true
+        required: true,
+        minLength: 10,
+        maxLength: 1000
     },
     imageUrl:{
         type: String,
@@ -16,7 +18,12 @@ const organizerSchema = new mongoose.Schema({
     cloudinaryId: {
         type: String,
         required: true
-    }, 
+    },
+    amount: {
+        type: String,
+        required: true,
+        minLength: 1,
+    },
     eventDate:{
         type: Date,
         required: true

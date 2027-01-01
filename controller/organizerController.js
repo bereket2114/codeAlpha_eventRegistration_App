@@ -57,12 +57,13 @@ module.exports = {
             });
 
 
-            const {title, description, capacity, location, eventDate} = req.body
+            const {title, description, capacity, amount, location, eventDate} = req.body
             await organizerSchema.create({
                 Title: title,
                 Description: description,
                 eventDate: eventDate,
-                Location: location, 
+                Location: location,
+                amount: amount,
                 Capacity: capacity,
                 imageUrl: result.secure_url,
                 cloudinaryId: result.public_id,

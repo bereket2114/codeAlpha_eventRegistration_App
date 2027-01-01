@@ -14,78 +14,109 @@
 </head>
 
 <body>
-      <header class="site-header">
-          <nav class="site-nav" aria-label="Main navigation"><a class="wordmark" href="/"><span class="wordmark__icon"><i
-                  class="fa-regular fa-calendar-days" aria-hidden="true"></i></span>LocalEvents</a>
-            <div class="site-nav__links"><a class="nav-link" href="/">Event discovery</a><a class="nav-link"
-                href="/admin/dashboard/register/list">Participants</a></div>
-          </nav>
-      </header>
-      <main class="page-container page-section">
-          <div class="organizer-layout">
-                <section class="organizer-intro" aria-labelledby="page-title">
-                    <p class="page-kicker">Organizer workspace</p>
-                    <h1 id="page-title" class="page-title">Publish an event</h1>
-                    <p class="page-subtitle">Create a clear, helpful event listing your community can trust.</p>
+  <header class="site-header">
+    <nav class="site-nav" aria-label="Main navigation">
+      <a class="wordmark" href="/">
+        <span class="wordmark__icon"><i class="fa-regular fa-calendar-days" aria-hidden="true"></i></span>
+        LocalEvents
+      </a>
+      <div class="site-nav__links">
+        <a class="nav-link" href="/">Event discovery</a>
+        <a class="nav-link" href="/admin/dashboard/register/list">Participants</a>
+      </div>
+    </nav>
+  </header>
 
-                    <div class="organizer-links"><a href="/admin/dashboard/register/list"><i class="fa-solid fa-people-group"
-                          aria-hidden="true"></i>View participant registrations</a><a href="/"><i
-                          class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>View public events</a>
-                    </div>
+  <main class="page-container page-section">
+    <div class="organizer-layout">
+      <section class="organizer-intro" aria-labelledby="page-title">
+        <p class="page-kicker">Organizer workspace</p>
+        <h1 id="page-title" class="page-title">Publish an event</h1>
+        <p class="page-subtitle">Create a clear, helpful event listing your community can trust.</p>
 
-                </section>
+        <nav class="organizer-links" aria-label="Organizer quick links">
+          <a href="/admin/dashboard/register/list">
+            <i class="fa-solid fa-people-group" aria-hidden="true"></i>
+            View participant registrations
+          </a>
+          <a href="/">
+            <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+            View public events
+          </a>
+        </nav>
+      </section>
 
-                <section class="form-panel" aria-labelledby="event-form-title">
-                    <p class="panel-kicker">New listing</p>
-                    <h2 id="event-form-title" class="panel-title">Event information</h2>
-                    <p class="panel-copy">Add the essential details attendees need before they register.</p>
-            
-                    <form action="/admin/post/event" method="post" class="form-grid"  enctype="multipart/form-data">
+      <section class="form-panel" aria-labelledby="event-form-title">
+        <p class="panel-kicker">New listing</p>
+        <h2 id="event-form-title" class="panel-title">Event information</h2>
+        <p class="panel-copy">Add the essential details attendees need before they register. All fields marked with <span class="required-mark">*</span> are required.</p>
 
-                      <div class="form-field">
-                          <label for="title">Event title</label>
-                          <input id="title" type="text" name="title"  placeholder="Name of your event" required>
-                      </div>
+        <form action="/admin/post/event" method="post" class="form-grid" enctype="multipart/form-data">
+          <fieldset class="form-section form-grid">
+            <legend class="form-section__title">1. Event basics</legend>
 
-                      <div class="form-field">
-                          <label for="description">Description</label>
-                          <textarea id="description"
-                                name="description" placeholder="What can attendees expect?" rows="5" required>
-                          </textarea>
-                      </div>
+            <div class="form-field">
+              <label for="title">Event title <span class="required-mark" aria-hidden="true">*</span></label>
+              <input id="title" type="text" name="title" placeholder="Name of your event" required>
+            </div>
 
-                      <div class="form-grid form-grid--two">
-                            <div class="form-field"><label for="location">Location</label><input id="location" type="text"
-                                  name="location" placeholder="Venue or area" required>
-                            </div>
-                            <div class="form-field"><label for="eventDate">Event date</label><input id="eventDate" type="date"
-                                  name="eventDate" required>
-                            </div>
-                      </div>
+            <div class="form-field">
+              <label for="description">Description <span class="required-mark" aria-hidden="true">*</span></label>
+              <textarea id="description" name="description" placeholder="What can attendees expect?" rows="5" required></textarea>
+              <span class="form-field__hint">Share key highlights, schedule notes, or what attendees should bring.</span>
+            </div>
+          </fieldset>
 
-                      <div class="form-field">
-                            <label for="capacity">Capacity</label>
-                            <input id="capacity" type="number"  name="capacity" min="1" placeholder="Number of attendees" required>
-                      </div>
+          <fieldset class="form-section form-grid">
+            <legend class="form-section__title">2. Date &amp; location</legend>
 
-                      <div class="form-field">
-                            <label>Upload image</label>
-                            <input required type="file" name="event_image" accept="image/*" >
-                      </div>
+            <div class="form-grid form-grid--two">
+              <div class="form-field">
+                <label for="location">Location <span class="required-mark" aria-hidden="true">*</span></label>
+                <input id="location" type="text" name="location" placeholder="Venue or area" required>
+              </div>
+              <div class="form-field">
+                <label for="eventDate">Event date <span class="required-mark" aria-hidden="true">*</span></label>
+                <input id="eventDate" type="date" name="eventDate" required>
+              </div>
+            </div>
+          </fieldset>
 
-                      <div class="form-actions">
-                            <button type="submit" class="button button--primary">
-                                Publish event 
-                                <i
-                                  class="fa-solid fa-arrow-right" aria-hidden="true">
-                                </i>
-                            </button>
-                      </div>
-                    </form>
-                  
-                </section>
+          <fieldset class="form-section form-grid">
+            <legend class="form-section__title">3. Capacity &amp; pricing</legend>
+
+            <div class="form-grid form-grid--two">
+              <div class="form-field">
+                <label for="capacity">Capacity <span class="required-mark" aria-hidden="true">*</span></label>
+                <input id="capacity" type="number" name="capacity" min="1" placeholder="Number of attendees" required>
+              </div>
+              <div class="form-field">
+                <label for="amount">Ticket Price (ETB) <span class="required-mark" aria-hidden="true">*</span></label>
+                <input id="amount" type="number" name="amount" min="1" placeholder="Amount in ETB" required>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="form-section form-grid">
+            <legend class="form-section__title">4. Event image</legend>
+
+            <div class="form-field">
+              <label for="event_image">Upload image <span class="required-mark" aria-hidden="true">*</span></label>
+              <input id="event_image" required type="file" name="event_image" accept="image/*">
+              <span class="form-field__hint">A landscape photo (16:9) looks best on event cards and detail pages.</span>
+            </div>
+          </fieldset>
+
+          <div class="form-actions">
+            <button type="submit" class="button button--primary">
+              Publish event <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            </button>
           </div>
-      </main>
+        </form>
+      </section>
+    </div>
+  </main>
+
   <footer class="site-footer">&copy; 2026 LocalEvents &middot; Discover, connect, and take part.</footer>
 </body>
 
